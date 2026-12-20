@@ -70,3 +70,47 @@ Keep the final holdout labels separate from development/tuning data. Do not tune
 - `missing_required_skills`
 - `component_breakdown`
 - `mandatory_cap_applied`
+
+
+## Week 3 Task 3 – FastAPI Microservice
+
+### Install
+```bash
+python -m pip install -r requirements.txt
+```
+
+### Start the API (from the repository root)
+```bash
+PYTHONPATH=src uvicorn matcher.api.main:app --reload
+```
+On Windows PowerShell:
+```powershell
+$env:PYTHONPATH="src"; python -m uvicorn matcher.api.main:app --reload
+```
+
+- Health check: http://127.0.0.1:8000/healthz
+- Swagger/OpenAPI: http://127.0.0.1:8000/docs
+- Match endpoint: `POST http://127.0.0.1:8000/api/v1/match`
+
+The service loads the validated ranking config and skill normalizer once through FastAPI lifespan. Requests reject more than 100 required/preferred skills, resume text above 50KB UTF-8, invalid experience values, and unknown fields with HTTP 422.
+
+### Example curl
+```bash
+curl -X POST http://127.0.0.1:8000/api/v1/match \
+  -H "Content-Type: application/json" \
+  --data-binary @examples/match_request.json
+```
+
+### API tests
+```bash
+PYTHONPATH=src python -m pytest -q
+```
+Jupyter cell equivalents:
+```python
+%pip install -r requirements.txt
+```
+```python
+import os
+os.environ["PYTHONPATH"] = "src"
+!python -m pytest -q
+```

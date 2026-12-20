@@ -29,12 +29,15 @@ ALIASES = {
     "continuous integration": "ci/cd",
 }
 
-def _load_config(config_path: str | Path | None = None) -> dict[str, Any]:
-    path = Path(config_path) if config_path else DEFAULT_CONFIG
-    if path.suffix.lower() == ".json":
-        data = json.loads(path.read_text(encoding="utf-8"))
+def _load_config(config_path: str | Path | dict[str, Any] | None = None) -> dict[str, Any]:
+    if isinstance(config_path, dict):
+        data = config_path
     else:
-        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+        path = Path(config_path) if config_path else DEFAULT_CONFIG
+        if path.suffix.lower() == ".json":
+            data = json.loads(path.read_text(encoding="utf-8"))
+        else:
+            data = yaml.safe_load(path.read_text(encoding="utf-8"))
     weights = data["weights"]
     required = {
         "mandatory_skill_coverage",
@@ -80,7 +83,7 @@ def _text_similarity(candidate: dict, job: dict) -> float:
 def score_candidate(
     candidate: dict,
     job: dict,
-    config_path: str | Path | None = None,
+    config_path: str | Path | dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Return an explainable 0-100 score and skill-level evidence."""
     config = _load_config(config_path)
